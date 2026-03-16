@@ -22,9 +22,6 @@ void runCommand(uint16_t command, uint8_t *data) {
     case LEDS_OFF:
       ledsOff(data);
       break;
-    case IDLE_ANIMATE:
-      idleAnimate(data);
-      break;
     case FILL_STRIP:
       fillStrip(data);
       break;
@@ -36,6 +33,18 @@ void runCommand(uint16_t command, uint8_t *data) {
       break;
     case DESTROY_STRIP:
       destroyStrip(data);
+      break;
+    case SET_BRIGHTNESS:
+      setBrightness(data);
+      break;
+    case CHANGE_SPEED:
+      setAnimationSpeed(data);
+      break;
+    case IDLE_ANIMATE:
+      startIdleAnimate(data);
+      break;
+    case SCROLL_STRIP:
+      startScroll(data);
       break;
   }
 }
@@ -55,20 +64,18 @@ void ledsOff(uint8_t* data) {
   strip->strip.clear();
 }
 
-// Set strip to idle animate
-void idleAnimate(uint8_t* data) {
-  IdleAnimate* payload = (IdleAnimate*)data;
-  ledStrip* strip = getStripFromId(payload->stripId);
-  fillGreenPurple(&strip->strip, payload->swaps, payload->startGreen);
-  strip->animate = [payload]() { scrollStrip(payload->stripId); };
-}
-
 // Fill strip with color
 void fillStrip(uint8_t* data) {
   FillStrip* payload = (FillStrip*)data;
   ledStrip* strip = getStripFromId(payload->stripId);
   strip->strip.fill({payload->red, payload->green, payload->blue});
-  strip->animate = [payload]() { scrollStrip(payload->stripId); };
+}
+
+// Fill strip with color
+void fillStripPartial(uint8_t* data) {
+  FillStripPartial* payload = (FillStripPartial*)data;
+  ledStrip* strip = getStripFromId(payload->stripId);
+  strip->strip.fill({payload->red, payload->green, payload->blue});
 }
 
 // Create LED strip and add to relevant vectors
@@ -88,7 +95,7 @@ void createStrip(uint8_t* data) {
     PicoLed::addLeds<PicoLed::WS2812B>(bank, stateMachine, payload->stripPin, payload->ledLength, PicoLed::FORMAT_GRB),
     false
   };
-  strip.strip.setBrightness(60);
+  strip.strip.setBrightness(payload->brightness);
   usedStateMachines.push_back(stateMachine);
   strips.push_back(strip);
 }
@@ -102,7 +109,6 @@ void destroyStrip(uint8_t *data) {
       strips.erase(strips.begin()+i);
     }
   }
-
 }
 
 //  Create virtual LED strip
@@ -213,3 +219,26 @@ void fillGreenPurple(PicoLed::PicoLedController* strip, int swaps, bool startGre
   }
 }
 
+// Clear existing animation
+void clearAnimation(uint8_t* data) {
+  ClearAnimation* payload = (ClearAnimation*)data;
+  ledStrip* strip = getStripFromId(payload->stripId);
+  strip->animation.animate = nullptr;
+}
+
+// Set strip to idle animate
+void startIdleAnimate(uint8_t* data) {
+  IdleAnimate* payload = (IdleAnimate*)data;
+  ledStrip* strip = getStripFromId(payload->stripId);
+  fillGreenPurple(&strip->strip, payload->swaps, payload->startGreen);
+  strip->animation.animate = [payload]() { scrollStrip(payload->stripId); };
+  strip->animation.delay = payload->delay;
+}
+
+// Set strip to scroll current pixel buffer
+void startScroll(uint8_t* data) {
+  ScrollStrip* payload = (ScrollStrip*)data;
+  ledStrip* strip = getStripFromId(payload->stripId);
+  strip->animation.animate = [payload]() { scrollStrip(payload->stripId); };
+  strip->animation.delay = payload->delay;
+}

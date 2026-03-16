@@ -74,10 +74,13 @@ int main() {
       runCommand(id, &rxBuf[2]);
     }
     //  Animation handling
+    uint32_t currentTimestamp = to_ms_since_boot(get_absolute_time());
     for(auto &strip : strips) {
-      if(strip.animate != nullptr) {
-        // Run animation commands
-        strip.animate();
+      if(strip.animation.animate != nullptr) {
+        if(currentTimestamp > strip.animation.lastTimestamp + strip.animation.delay) {
+          // Run animation commands
+          strip.animate();
+        }
       }
     }
     for(auto &strip : strips) {

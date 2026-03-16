@@ -31,8 +31,14 @@ void runCommand(uint16_t command, uint8_t *data);
 
 void debugBlink();
 void ledsOff(uint8_t* data);
-void idleAnimate(uint8_t* data);
 void fillStrip(uint8_t* data);
+void fillStripPartial(uint8_t* data);
 void createStrip(uint8_t* data);
 void destroyStrip(uint8_t* data);
 void createSlice(uint8_t* data);
+
+// ANIMATIONS
+void startIdleAnimate(uint8_t* data);
+void startScroll(uint8_t* data);
+
+void clearAnimation(uint8_t* data);
