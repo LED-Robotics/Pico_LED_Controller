@@ -10,7 +10,7 @@
 #include <Effects/Particles.hpp>
 
 #define LED_PIN 0
-#define LED_LENGTH 540
+#define LED_LENGTH 1080
 
 PicoLed::Color previous[LED_LENGTH];
 
@@ -80,12 +80,12 @@ int main()
 
   // 0. Initialize LED strip
   auto mainStrip = PicoLed::addLeds<PicoLed::WS2812B>(pio0, 0, LED_PIN, LED_LENGTH, PicoLed::FORMAT_GRB);
-  mainStrip.setBrightness(127);
+  mainStrip.setBrightness(63);
 
   mainStrip.clear();
   mainStrip.show();
 
-  fillGreenPurple(&mainStrip, 6);
+  fillGreenPurple(&mainStrip, 32);
 
   mainStrip.show();
 
